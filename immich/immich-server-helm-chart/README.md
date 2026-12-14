@@ -79,7 +79,8 @@ Everything under `valkey` except `enabled` is passed to the [valkey chart](https
 | `valkey.enabled`             | Deploy Valkey                                    | `true`  |
 | `valkey.fullnameOverride`    | Service/workload name. Defaults to `<release>-valkey` | `""` |
 | `valkey.auth.enabled`        | Require authentication                           | `false` |
-| `valkey.dataStorage.enabled` | Persist data to a PVC                            | `false` |
+| `valkey.persistence.enabled` | Persist data to a PVC                            | `false` |
+| `valkey.deploymentStrategy`  | Valkey Deployment strategy                       | `RollingUpdate` |
 | `valkey.resources`           | Resource requests and limits for the Valkey pod  | `{}`    |
 
 ### CloudNativePG parameters
@@ -234,7 +235,7 @@ postgresPassword:
 
 ### Valkey
 
-With `valkey.enabled: true` (the default) the chart deploys a single Valkey instance without authentication or persistence and points Immich at its Service (`<release>-valkey`). Queued jobs do not survive a Valkey restart; enable `valkey.dataStorage` if that matters to you.
+With `valkey.enabled: true` (the default) the chart deploys a single Valkey instance without authentication or persistence and points Immich at its Service (`<release>-valkey`). Queued jobs do not survive a Valkey restart; enable `valkey.persistence` if that matters to you.
 
 To use an existing Redis or Valkey instead:
 
