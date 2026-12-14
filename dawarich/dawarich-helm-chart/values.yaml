@@ -217,26 +217,16 @@ redis:
 
 ## Valkey parameters
 ##
-## Deploys Valkey (a Redis-compatible store) through the official valkey chart,
-## imported as a dependency under this key. Everything except `enabled` is
-## passed straight to that chart; see its values for all options:
-## https://github.com/valkey-io/valkey-helm/blob/main/valkey/values.yaml
-## Set enabled: false to use an external Redis/Valkey via redis.host instead.
+## Official valkey chart, see https://github.com/valkey-io/valkey-helm/blob/main/valkey/values.yaml
 ##
 valkey:
-  ## Deploy Valkey
   enabled: true
-  ## Service/workload name. Defaults to "<release>-valkey" when empty.
   fullnameOverride: ""
   auth:
-    ## Authentication is off; the Service is only reachable in-cluster.
-    ## If you enable it, connect with credentials via redis.host instead.
     enabled: false
-  dataStorage:
-    ## Persist data to a PVC. Off by default: Valkey holds only queue/cache
-    ## state here.
+  persistence:
     enabled: false
-  ## Resource requests and limits for the Valkey pod
+  deploymentStrategy: RollingUpdate
   resources: {}
 
 ## Resource requests and limits. Defaults to {} (no limits).
