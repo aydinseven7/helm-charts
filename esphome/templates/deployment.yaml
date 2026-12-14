@@ -6,6 +6,13 @@ metadata:
     {{- include "esphome.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  {{- with .Values.updateStrategy }}
+  strategy:
+    {{- toYaml . | nindent 4 }}
+    {{- if eq .type "Recreate" }}
+    rollingUpdate: null
+    {{- end }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "esphome.selectorLabels" . | nindent 6 }}

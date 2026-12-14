@@ -30,6 +30,12 @@ logLevel: "info"
 ##
 replicaCount: 1
 
+## @param updateStrategy.type Deployment update strategy (Recreate or RollingUpdate)
+## Keep Recreate with hostNetwork: a new pod can't bind port 6052 on the same node while the old one runs.
+##
+updateStrategy:
+  type: Recreate
+
 ## @section Network parameters
 ##
 

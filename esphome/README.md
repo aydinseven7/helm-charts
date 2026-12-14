@@ -72,6 +72,7 @@ helm uninstall my-release
 | `secretName` | Name of a pre-existing Secret containing dashboard credentials (USERNAME, PASSWORD) | `""` |
 | `logLevel`   | Log verbosity (`debug`, `info`, `warning`, `error`, `critical`)               | `info` |
 | `replicaCount` | Number of ESPHome replicas                                                  | `1`    |
+| `updateStrategy.type` | Deployment update strategy (Recreate or RollingUpdate)               | `Recreate` |
 
 ### Network parameters
 
