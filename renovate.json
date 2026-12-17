@@ -40,8 +40,8 @@
     },
     {
       "customType": "regex",
-      "description": "python-matter-server appVersion — kept in sync with the values.yaml image tag",
-      "managerFilePatterns": ["/^python-matter-server/python-matter-server-chart/Chart\\.ya?ml$/"],
+      "description": "matterjs appVersion — kept in sync with the values.yaml image tag",
+      "managerFilePatterns": ["/^matterjs/Chart\\.ya?ml$/"],
       "matchStrings": ["appVersion:\\s*\"(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "docker",
       "depNameTemplate": "ghcr.io/matter-js/matterjs-server"
@@ -86,9 +86,14 @@
       "groupName": "postgis"
     },
     {
-      "description": "Group python-matter-server values.yaml tag + Chart.yaml appVersion into one PR",
+      "description": "Legacy python-matter-server chart is superseded by matterjs, so stop updating it",
+      "matchFileNames": ["python-matter-server/**"],
+      "enabled": false
+    },
+    {
+      "description": "Group matterjs values.yaml tag + Chart.yaml appVersion into one PR",
       "matchDepNames": ["ghcr.io/matter-js/matterjs-server"],
-      "groupName": "python-matter-server"
+      "groupName": "matterjs"
     }
   ]
 }

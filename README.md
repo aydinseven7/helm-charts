@@ -35,12 +35,13 @@ Self-hosted dashboard for building and flashing ESPHome firmware, commonly paire
 |-------|-------------|
 | [`esphome`](esphome/) | ESPHome dashboard |
 
-### [Python Matter Server](python-matter-server/)
-Self-hosted Matter controller server, commonly paired with Home Assistant.
+### [matterjs](matterjs/)
+Self-hosted Matter controller server ([matter-js/matterjs-server](https://github.com/matter-js/matterjs-server)), commonly paired with Home Assistant.
 
 | Chart | Description |
 |-------|-------------|
-| [`python-matter-server/python-matter-server-chart`](python-matter-server/python-matter-server-chart/) | Python Matter Server |
+| [`matterjs`](matterjs/) | matterjs-server |
+| [`python-matter-server/python-matter-server-chart`](python-matter-server/python-matter-server-chart/) | Legacy name of the same chart (superseded by `matterjs`) |
 
 ### [paperless-gpt](paperless-gpt/)
 LLM-powered OCR/tagging assistant for paperless-ngx.
@@ -68,6 +69,7 @@ helm install <release-name> oci://ghcr.io/aydinseven7/helm-charts/<chart-name> -
 | `immich-ml-helper` | `oci://ghcr.io/aydinseven7/helm-charts/immich-ml-helper` |
 | `airtrail` | `oci://ghcr.io/aydinseven7/helm-charts/airtrail` |
 | `esphome` | `oci://ghcr.io/aydinseven7/helm-charts/esphome` |
+| `matterjs` | `oci://ghcr.io/aydinseven7/helm-charts/matterjs` |
 | `python-matter-server` | `oci://ghcr.io/aydinseven7/helm-charts/python-matter-server` |
 
 To pin a specific version, append `--version <chart-version>`:
