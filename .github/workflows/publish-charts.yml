@@ -90,8 +90,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # GHCR sometimes answers 404 for a manifest it has just accepted, when
+      # Helm reads it back to tag it ('failed to perform "Tag" on destination').
+      # A retry finds the blobs and manifest already there and only tags.
       - name: Push chart to GHCR
         run: |
-          helm push \
-            "${{ needs.setup.outputs.chart_name }}-${{ needs.setup.outputs.version }}.tgz" \
-            "oci://ghcr.io/${{ github.repository_owner }}"
+          for attempt in 1 2 3; do
+            helm push \
+              "${{ needs.setup.outputs.chart_name }}-${{ needs.setup.outputs.version }}.tgz" \
+              "oci://ghcr.io/${{ github.repository_owner }}" && exit 0
+            echo "Push attempt ${attempt} failed, retrying in $((attempt * 15))s" >&2
+            sleep $((attempt * 15))
+          done
+          exit 1
