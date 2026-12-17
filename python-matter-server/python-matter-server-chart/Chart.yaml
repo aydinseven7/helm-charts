@@ -10,3 +10,4 @@ keywords:
 sources:
   - https://github.com/matter-js/matterjs-server
 dependencies: []
+deprecated: true

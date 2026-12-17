@@ -1,5 +1,7 @@
 # Matter Server Helm Chart
 
+> **Deprecated:** this chart is no longer updated. Use the [`matterjs`](../../matterjs/) chart instead; it takes the same values. See its README for migrating an existing release.
+
 A Helm chart for deploying [matter-js/matterjs-server](https://github.com/matter-js/matterjs-server) on Kubernetes — the OHF-based successor to the archived [Python Matter Server](https://github.com/home-assistant-libs/python-matter-server) (this chart deployed the Python implementation prior to `v1.0.0`).
 
 ## TL;DR

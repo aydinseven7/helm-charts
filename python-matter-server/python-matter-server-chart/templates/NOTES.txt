@@ -1,0 +1,11 @@
+DEPRECATED: the python-matter-server chart is no longer updated. It has been
+replaced by the matterjs chart, which takes the same values:
+
+  oci://ghcr.io/aydinseven7/matterjs
+
+To switch, keep the release name ({{ .Release.Name }}) so the existing PVC is
+reused, and delete the Deployment once before the first upgrade (the chart name
+is part of its immutable selector labels):
+
+  kubectl -n {{ .Release.Namespace }} delete deployment {{ include "python-matter-server.fullname" . }}
+  helm upgrade {{ .Release.Name }} oci://ghcr.io/aydinseven7/matterjs -n {{ .Release.Namespace }} --reuse-values
