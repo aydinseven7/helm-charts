@@ -44,3 +44,16 @@ chart's appVersion (Chart.yaml).
 {{- define "esphome.imageTag" -}}
 {{- .Values.image.tag | default .Chart.AppVersion -}}
 {{- end }}
+
+{{/*
+Full image reference. The chart's imageDigest annotation belongs to appVersion,
+so it is only used when image.tag is empty.
+*/}}
+{{- define "esphome.image" -}}
+{{- $digest := .Values.image.digest -}}
+{{- if and (not $digest) (not .Values.image.tag) -}}
+{{- $digest = index (.Chart.Annotations | default dict) "imageDigest" -}}
+{{- end -}}
+{{- printf "%s:%s" .Values.image.repository (include "esphome.imageTag" .) -}}
+{{- with $digest }}@{{ . }}{{ end -}}
+{{- end }}

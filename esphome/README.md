@@ -64,6 +64,7 @@ helm uninstall my-release
 |--------------------|---------------------------|----------------------------|
 | `image.repository` | ESPHome image repository  | `ghcr.io/esphome/esphome` |
 | `image.tag`        | ESPHome image tag (`""` defaults to the chart's `appVersion`) | `""` |
+| `image.digest`     | Image digest (`""` with an empty tag uses the chart's `imageDigest` annotation; `""` with a tag pulls by tag only) | `""` |
 
 ### ESPHome parameters
 

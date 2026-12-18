@@ -5,10 +5,12 @@
 ## ref: https://github.com/esphome/esphome/releases
 ## @param image.repository ESPHome image repository
 ## @param image.tag ESPHome image tag ("" defaults to the chart's appVersion, see Chart.yaml)
+## @param image.digest Image digest ("" with an empty tag uses the chart's imageDigest annotation; "" with a tag pulls by tag only)
 ##
 image:
   repository: ghcr.io/esphome/esphome
   tag: ""
+  digest: ""
 
 ## @section ESPHome parameters
 ##

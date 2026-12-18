@@ -37,7 +37,7 @@ spec:
       {{- end }}
       containers:
         - name: esphome
-          image: {{ .Values.image.repository }}:{{ include "esphome.imageTag" . }}
+          image: {{ include "esphome.image" . }}
           envFrom:
             - secretRef:
                 name: {{ .Values.secretName }}
