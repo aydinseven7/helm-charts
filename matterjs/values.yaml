@@ -3,11 +3,13 @@
 
 ## ref: https://github.com/matter-js/matterjs-server/releases
 ## @param image.repository Matter server image repository
-## @param image.tag Matter server image tag
+## @param image.tag Matter server image tag ("" defaults to the chart's appVersion, see Chart.yaml)
+## @param image.digest Image digest ("" with an empty tag uses the chart's imageDigest annotation; "" with a tag pulls by tag only)
 ##
 image:
   repository: ghcr.io/matter-js/matterjs-server
-  tag: "1.6.2"
+  tag: ""
+  digest: ""
 
 ## @section Matter Server parameters
 ##
@@ -56,6 +58,25 @@ annotations:
 ## @param replicaCount Number of replicas
 ##
 replicaCount: 1
+
+## @param updateStrategy.type Deployment update strategy
+## Recreate, because the running pod holds host port 5580 and the ReadWriteOnce
+## data volume, so a surge pod of a rolling update could never start.
+##
+updateStrategy:
+  type: Recreate
+
+## @section ServiceAccount parameters
+##
+
+## @param serviceAccount.create Create a ServiceAccount for the Matter server
+## @param serviceAccount.name ServiceAccount name (defaults to the release name; must already exist when create is false)
+## @param serviceAccount.annotations Annotations for the ServiceAccount
+##
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
 
 ## @section Deployment metadata parameters
 ##

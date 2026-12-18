@@ -6,9 +6,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "ESPHome appVersion — values.yaml tag is empty and defaults to Chart.appVersion, so track appVersion directly against the image",
+      "description": "ESPHome appVersion + imageDigest annotation — values.yaml tag is empty and defaults to Chart.appVersion, so track both together against the image",
       "managerFilePatterns": ["/^esphome/Chart\\.ya?ml$/"],
-      "matchStrings": ["appVersion:\\s*\"(?<currentValue>[^\"]+)\""],
+      "matchStrings": ["appVersion:\\s*\"(?<currentValue>[^\"]+)\"\\s+annotations:\\s+imageDigest:\\s*\"(?<currentDigest>sha256:[a-f0-9]+)\""],
       "datasourceTemplate": "docker",
       "depNameTemplate": "ghcr.io/esphome/esphome"
     },
@@ -40,9 +40,9 @@
     },
     {
       "customType": "regex",
-      "description": "matterjs appVersion — kept in sync with the values.yaml image tag",
+      "description": "matterjs appVersion + imageDigest annotation — values.yaml tag is empty and defaults to Chart.appVersion, so track both together against the image",
       "managerFilePatterns": ["/^matterjs/Chart\\.ya?ml$/"],
-      "matchStrings": ["appVersion:\\s*\"(?<currentValue>[^\"]+)\""],
+      "matchStrings": ["appVersion:\\s*\"(?<currentValue>[^\"]+)\"\\s+annotations:\\s+imageDigest:\\s*\"(?<currentDigest>sha256:[a-f0-9]+)\""],
       "datasourceTemplate": "docker",
       "depNameTemplate": "ghcr.io/matter-js/matterjs-server"
     }
@@ -66,7 +66,7 @@
       "enabled": false
     },
     {
-      "description": "Group ESPHome values.yaml tag + Chart.yaml appVersion into one PR",
+      "description": "Group ESPHome updates into one PR",
       "matchDepNames": ["ghcr.io/esphome/esphome"],
       "groupName": "esphome"
     },
@@ -91,7 +91,7 @@
       "enabled": false
     },
     {
-      "description": "Group matterjs values.yaml tag + Chart.yaml appVersion into one PR",
+      "description": "Group matterjs updates into one PR",
       "matchDepNames": ["ghcr.io/matter-js/matterjs-server"],
       "groupName": "matterjs"
     }

@@ -61,7 +61,8 @@ helm uninstall my-release
 | Name               | Description                     | Value                                |
 |--------------------|----------------------------------|----------------------------------------|
 | `image.repository` | Matter server image repository  | `ghcr.io/matter-js/matterjs-server`    |
-| `image.tag`        | Matter server image tag         | `1.6.1`                                |
+| `image.tag`        | Matter server image tag (`""` defaults to the chart's `appVersion`) | `""` |
+| `image.digest`     | Image digest (`""` with an empty tag uses the chart's `imageDigest` annotation; `""` with a tag pulls by tag only) | `""` |
 
 ### Matter Server parameters
 
@@ -74,6 +75,15 @@ helm uninstall my-release
 | `fsGroup`        | Group ownership applied to the data PVC on mount (must match the image's runtime uid/gid, `1000`)         | `1000`           |
 | `annotations`    | Pod-level annotations (AppArmor confinement disabled by default)                                          | See values.yaml  |
 | `replicaCount`   | Number of replicas                                                                                         | `1`              |
+| `updateStrategy.type` | Deployment update strategy (`Recreate`: the running pod holds host port 5580 and the RWO volume)      | `Recreate`       |
+
+### ServiceAccount parameters
+
+| Name                         | Description                                                                         | Value  |
+|------------------------------|---------------------------------------------------------------------------------------|--------|
+| `serviceAccount.create`      | Create a ServiceAccount for the Matter server                                       | `true` |
+| `serviceAccount.name`        | ServiceAccount name (defaults to the release name; must already exist when `create` is `false`) | `""` |
+| `serviceAccount.annotations` | Annotations for the ServiceAccount                                                  | `{}`   |
 
 ### Deployment metadata parameters
 

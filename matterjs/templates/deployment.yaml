@@ -13,6 +13,13 @@ metadata:
   {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  {{- with .Values.updateStrategy }}
+  strategy:
+    {{- toYaml . | nindent 4 }}
+    {{- if eq .type "Recreate" }}
+    rollingUpdate: null
+    {{- end }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "matterjs.selectorLabels" . | nindent 6 }}
@@ -25,6 +32,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
     spec:
+      serviceAccountName: {{ include "matterjs.serviceAccountName" . }}
       hostNetwork: {{ .Values.hostNetwork }}
       dnsPolicy: {{ .Values.dnsPolicy }}
       {{- with .Values.nodeSelector }}
@@ -43,7 +51,7 @@ spec:
         fsGroup: {{ .Values.fsGroup }}
       containers:
         - name: matter-server
-          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          image: {{ include "matterjs.image" . }}
           env:
             - name: LOG_LEVEL
               value: {{ .Values.logLevel | quote }}

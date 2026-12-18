@@ -2,6 +2,8 @@ apiVersion: v2
 name: matterjs
 version: 1.0.1
 appVersion: "1.6.2"
+annotations:
+  imageDigest: "sha256:586a52ccca1f6818f852751c0df6668a5111fc25384bb24478a27b566b994dbb"
 description: A Helm chart for deploying matter-js/matterjs-server, a Matter controller server commonly paired with Home Assistant, on Kubernetes.
 keywords:
   - matter
