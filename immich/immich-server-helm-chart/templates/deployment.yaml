@@ -30,7 +30,7 @@ spec:
         - name: immich-server
           image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
           env:
-            - name: IMMICH_LOG_LEVEL
+            - name: IMMICH_CONFIG_LOGGING_LEVEL
               value: {{ .Values.env.loglevel }}
             - name: DB_HOSTNAME
               value: {{ include "immich-server.database.host" . }}
@@ -68,9 +68,18 @@ spec:
           volumeMounts:
             - name: upload-data
               mountPath: {{ .Values.env.uploadLocation }}
+            {{- if .Values.cache.enabled }}
+            - name: cache
+              mountPath: /cache
+            {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
         - name: upload-data
           persistentVolumeClaim:
             claimName: {{ include "immich-server.fullname" . }}-pvc
+        {{- if .Values.cache.enabled }}
+        - name: cache
+          persistentVolumeClaim:
+            claimName: {{ .Values.cache.existingClaim | default (printf "%s-cache-pvc" (include "immich-server.fullname" .)) }}
+        {{- end }}

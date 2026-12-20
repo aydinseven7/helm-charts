@@ -13,3 +13,19 @@ spec:
       storage: {{ .Values.persistence.size }}
   storageClassName: {{ .Values.persistence.storageClass }}
 {{- end }}
+{{- if and .Values.cache.enabled (not .Values.cache.existingClaim) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "immich-server.fullname" . }}-cache-pvc
+  labels:
+    {{- include "immich-server.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - {{ .Values.cache.accessMode }}
+  resources:
+    requests:
+      storage: {{ .Values.cache.size }}
+  storageClassName: {{ .Values.cache.storageClass }}
+{{- end }}

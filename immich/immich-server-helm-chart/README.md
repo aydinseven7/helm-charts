@@ -42,6 +42,28 @@ helm uninstall my-release
 > kubectl delete pvc my-release-pvc my-release-ml-pvc
 > ```
 
+## Upgrading
+
+### To chart 0.3.0 (Immich v4)
+
+Read the [Immich v4 migration guide](https://immich.app/blog/v4-migration) first. Chart-specific points:
+
+- **Mobile apps** on v2 no longer work against a v4 server. Update them to v3 or newer first.
+- **Machine learning:** v2 models are now the default, so the ML pod downloads new models on first start. Keep any [`immich-ml-helper-chart`](../immich-ml-helper-chart/) release on the same Immich version.
+- **`/cache`:** the server now mounts a cache volume. This creates a new `<release>-cache-pvc` unless you set `cache.existingClaim`, or turn it off with `cache.enabled: false`.
+- **Logging:** the log level is now passed as `IMMICH_CONFIG_LOGGING_LEVEL`, replacing the deprecated `IMMICH_LOG_LEVEL`. `env.loglevel` is unchanged.
+- **VectorChord 1.1.1 → 1.5.0:** the default `cnpg.cluster.imageName` moves to `18-vectorchord1.5.0-pgvector0.8.7`. That is the same PostgreSQL major version, so CNPG only restarts the instance. The Immich user is not a superuser and cannot update the extensions itself. Until you update them, the server crashes on startup with `permission denied to update extension "vchord"`. Update them as `postgres` once the new image is running, then restart the server:
+
+  ```bash
+  kubectl -n immich exec <cluster>-1 -c postgres -- \
+    psql -U postgres -d immich -c 'ALTER EXTENSION vchord UPDATE;' -c 'ALTER EXTENSION vector UPDATE;'
+  kubectl -n immich rollout restart deployment <release>
+  ```
+
+  Immich then reindexes `clip_index` and `face_index` on its own.
+
+- **PostgreSQL 19** is optional in Immich v4; versions below 18 are deprecated in v5. Immich's `-upgrade` images are meant for docker-compose installs, so don't use them with CNPG. Use CNPG's own major upgrade instead: take a backup, then set `cnpg.version.postgresql: "19"` and `cnpg.cluster.imageName: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-pgvector0.8.7` together. Alternatively, import into a new Cluster with `cnpg.mode: recovery`.
+
 ## Parameters
 
 ### Image parameters
@@ -93,7 +115,7 @@ Everything under `cnpg` except `enabled` is passed to the [cloudnative-pg `clust
 | `cnpg.fullnameOverride`                         | Cluster name. Defaults to `<release>-cnpg`                   | `""`                                                             |
 | `cnpg.version.postgresql`                       | PostgreSQL major version (must match the image)              | `18`                                                             |
 | `cnpg.cluster.instances`                        | Number of PostgreSQL instances                               | `1`                                                              |
-| `cnpg.cluster.imageName`                        | Immich-patched PostgreSQL image                              | `ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.5`  |
+| `cnpg.cluster.imageName`                        | Immich-patched PostgreSQL image                              | `ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7`  |
 | `cnpg.cluster.postgresUID` / `postgresGID`      | UID/GID postgres runs as in that image                       | `999`                                                            |
 | `cnpg.cluster.storage.size`                     | PVC size                                                     | `10Gi`                                                           |
 | `cnpg.cluster.storage.storageClass`             | Storage class (empty uses the cluster default)               | `""`                                                             |
@@ -120,6 +142,16 @@ Everything under `cnpg` except `enabled` is passed to the [cloudnative-pg `clust
 | `persistence.storageClass` | StorageClass for the PVC (`""` uses the cluster default)     | `""`            |
 | `persistence.accessMode`   | PVC access mode                                              | `ReadWriteOnce` |
 | `persistence.size`         | Size of the upload PVC                                       | `50Gi`          |
+
+### Cache parameters
+
+| Name                  | Description                                                           | Value           |
+|-----------------------|-----------------------------------------------------------------------|-----------------|
+| `cache.enabled`       | Mount a volume at `/cache` in the server container (Immich v4+)       | `true`          |
+| `cache.existingClaim` | Use an existing PVC instead of creating `<release>-cache-pvc`         | `""`            |
+| `cache.storageClass`  | StorageClass for the cache PVC (`""` uses the cluster default)        | `""`            |
+| `cache.accessMode`    | PVC access mode                                                       | `ReadWriteOnce` |
+| `cache.size`          | Size of the cache PVC                                                 | `10Gi`          |
 
 ### Service parameters
 

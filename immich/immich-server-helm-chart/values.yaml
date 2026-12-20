@@ -94,7 +94,7 @@ cnpg:
     instances: 1
     ## Immich-patched PostgreSQL image. Check https://github.com/immich-app/postgres
     ## for available tags; the major version must match version.postgresql.
-    imageName: "ghcr.io/immich-app/postgres:18-vectorchord1.1.1-pgvector0.8.5"
+    imageName: "ghcr.io/immich-app/postgres:18-vectorchord1.5.0-pgvector0.8.7"
     ## The image runs postgres as UID/GID 999 (docker-library convention),
     ## not CNPG's default of 26; initdb fails without this.
     postgresUID: 999
@@ -150,6 +150,21 @@ persistence:
   ## Scale based on your library. 50Gi suits a small personal library;
   ## larger collections (>50k photos) may need 200Gi+.
   size: 50Gi
+
+## Cache parameters
+
+cache:
+  ## Mount a volume at /cache in the server container (Immich v4+)
+  ## Holds re-downloadable data, so put it on fast local storage (ideally SSD).
+  enabled: true
+  ## Use an existing PersistentVolumeClaim instead of creating one
+  existingClaim: ""
+  ## StorageClass for the cache PVC ("" uses the cluster default)
+  storageClass: ""
+  ## PVC access mode
+  accessMode: ReadWriteOnce
+  ## Size of the cache PVC
+  size: 10Gi
 
 ## Service parameters
 
