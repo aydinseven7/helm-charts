@@ -6,6 +6,10 @@ All notable changes to this chart are documented here.
 
 ### Fixed
 
-- Fix: Add securityContext
+- Add securityContext
 
+## [0.1.1] - 2026-06-26
 
+### Added
+
+- Add airtrail

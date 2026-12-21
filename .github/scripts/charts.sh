@@ -110,22 +110,29 @@ cmd_pr_check() {
   return "$failed"
 }
 
+# Renders this release's section, puts it at the top of <dir>/CHANGELOG.md (below
+# the header, above older sections) and writes the tag message to $4.
 changelog() {
-  local dir=$1 name=$2 ver=$3 prev=$4 file="$1/CHANGELOG.md"
+  local dir=$1 name=$2 ver=$3 notes=$4 prev=${5:-} file="$1/CHANGELOG.md" section
+  local cliff=(git-cliff --config cliff.toml --include-path "${dir}/**" --tag-pattern "^${name}/v" --tag "v${ver}")
   local range=()
   [ -n "$prev" ] && range=("${name}/v${prev}..HEAD")
+  section=$("${cliff[@]}" --strip header ${range[@]+"${range[@]}"})
   if [ -f "$file" ]; then
-    git-cliff --config cliff.toml --include-path "${dir}/**" --tag "v${ver}" --prepend "$file" "${range[@]}"
+    { awk '/^## \[/{exit} {print}' "$file"; printf '%s\n\n' "$section"; awk 'f || /^## \[/ {f=1; print}' "$file"; } > "$file.new"
+    mv "$file.new" "$file"
   else
-    git-cliff --config cliff.toml --include-path "${dir}/**" --tag "v${ver}" --output "$file" "${range[@]}"
+    printf '%s\n' "$("${cliff[@]}" ${range[@]+"${range[@]}"})" > "$file"
   fi
+  # Tag message: "<chart> v<version>", then the section without its own heading.
+  { printf '%s v%s\n\n' "$name" "$ver"; printf '%s\n' "$section" | sed '1{/^## /d;}' | sed '/./,$!d'; } > "$notes"
   git add "$file"
   # --cached, so a newly created (untracked) CHANGELOG.md counts as a change.
   if ! git diff --cached --quiet; then git commit -q -m "chore(${name}): update changelog for v${ver}"; fi
 }
 
 cmd_release() {
-  local dry=${DRY_RUN:-0} failed=0 tags=() dir name ver last rel dupes
+  local dry=${DRY_RUN:-0} failed=0 tags=() dir name ver last rel dupes notes
   git_identity
   dupes=$(for dir in $(chart_dirs); do field name < "$dir/Chart.yaml"; done | sort | uniq -d)
   [ -z "$dupes" ] || { err "duplicate chart names: $dupes"; return 1; }
@@ -155,8 +162,12 @@ cmd_release() {
       git add "$dir/Chart.yaml"
       git commit -q -m "chore(${name}): bump chart version to ${rel}"
     fi
-    changelog "$dir" "$name" "$rel" "$last"
-    git tag "${name}/v${rel}" HEAD
+    notes=$(mktemp)
+    changelog "$dir" "$name" "$rel" "$notes" "$last"
+    # Annotated, with the changelog section as message. whitespace cleanup keeps
+    # the "### Fixed" lines that the default cleanup would drop as comments.
+    git tag -a --cleanup=whitespace -F "$notes" "${name}/v${rel}" HEAD
+    rm -f "$notes"
     tags+=("${name}/v${rel}")
   done
 

@@ -6,8 +6,14 @@ All notable changes to this chart are documented here.
 
 ### Changed
 
-- Chore: Flatten paperless-gpt folder structure
+- Flatten paperless-gpt folder structure
 
-- Chore(paperless-gpt): bump chart version to 0.1.1
+## [0.1.0] - 2026-08-18
 
+### Added
 
+- Add Paperless-GPT Chart
+
+### Changed
+
+- Remove unused dependencies

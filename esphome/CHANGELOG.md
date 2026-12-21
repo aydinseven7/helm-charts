@@ -4,23 +4,63 @@ All notable changes to this chart are documented here.
 
 ## [0.1.7] - 2026-12-21
 
-### Changed
+### Fixed
 
-- Chore(deps): update ghcr.io/esphome/esphome docker tag to v2026.12.1
+- Trim comments
+- Switch to digest
 
-- Chore(esphome): bump chart version to 0.1.6
+### Dependencies
 
-- Merge pull request #50 from aydinseven7/renovate/esphome
+- Update ghcr.io/esphome/esphome docker tag to v2026.12.1
 
-chore(deps): update ghcr.io/esphome/esphome docker tag to v2026.12.1
-
-- Chore(esphome): bump chart version to 0.1.7
-
+## [0.1.6] - 2026-12-14
 
 ### Fixed
 
-- Fix(esphome): trim comments
+- Add updateStrategy
 
-- Fix(esphome): switch to digest
+## [0.1.5] - 2026-12-11
 
+### Dependencies
 
+- Update ghcr.io/esphome/esphome docker tag to v2026.11.3
+
+## [0.1.4] - 2026-11-25
+
+### Dependencies
+
+- Update ghcr.io/esphome/esphome docker tag to v2026.11.1
+
+## [0.1.3] - 2026-11-22
+
+### Dependencies
+
+- Update ghcr.io/esphome/esphome docker tag to v2026.11.0
+
+## [0.1.2] - 2026-10-28
+
+### Dependencies
+
+- Update ghcr.io/esphome/esphome docker tag to v2026.9.0
+- Update ghcr.io/esphome/esphome docker tag to v2026.9.1
+- Update ghcr.io/esphome/esphome docker tag to v2026.10.1
+
+### Changed
+
+- Flatten esphome folder structure
+
+## [0.1.1] - 2026-07-31
+
+### Fixed
+
+- Bump image version, use appVersion by default
+
+### Dependencies
+
+- Update ghcr.io/esphome/esphome docker tag to v2026.7.3
+
+## [0.0.1] - 2026-05-15
+
+### Added
+
+- Add ESPHome Chart
