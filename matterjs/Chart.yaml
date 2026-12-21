@@ -1,6 +1,6 @@
 apiVersion: v2
 name: matterjs
-version: 1.0.1
+version: 1.0.2
 appVersion: "1.6.2"
 annotations:
   imageDigest: "sha256:586a52ccca1f6818f852751c0df6668a5111fc25384bb24478a27b566b994dbb"
