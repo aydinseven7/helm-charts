@@ -1,9 +1,11 @@
 name: Release Helm Charts
 
+# Packages and pushes the chart a `<chart-name>/v<version>` tag points at.
+# Always builds from the tag itself (never master), and refuses tags whose
+# Chart.yaml version doesn't match, or versions already on GHCR unless forced.
+
 on:
   push:
-    # Matches any tag of the form <chart-name>/v<semver>, e.g. database/v0.2.0
-    # The chart-name segment must match the `name:` field in that chart's Chart.yaml.
     tags:
       - "*/v*"
   workflow_dispatch:
@@ -11,10 +13,17 @@ on:
       tag:
         description: "Tag to release (e.g. immich-database/v0.1.0)"
         required: true
+      force:
+        description: "Overwrite the version if it's already on GHCR"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   packages: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   # ── Resolve which chart this tag targets ────────────────────────────────────
@@ -27,45 +36,31 @@ jobs:
       version:    ${{ steps.resolve.outputs.version }}
 
     steps:
-      - name: Checkout
+      - name: Checkout tag
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
 
       - name: Resolve chart metadata from tag
         id: resolve
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ github.event.inputs.tag }}"
-          else
-            TAG="${GITHUB_REF#refs/tags/}"
-          fi
-          # TAG is now e.g. immich-database/v0.1.0
-          CHART_NAME="${TAG%/v*}"          # e.g. database
-          VERSION="${TAG#*/v}"             # e.g. 0.2.0
-
-          # Find the chart directory by matching the `name:` field in Chart.yaml.
-          # Works regardless of how deeply nested or named the directory is.
-          CHART_DIR=$(grep -rl "^name: ${CHART_NAME}$" --include="Chart.yaml" . \
-            | head -1 \
-            | xargs dirname)
-
-          if [ -z "$CHART_DIR" ]; then
-            echo "No Chart.yaml found with name: ${CHART_NAME}" >&2
-            exit 1
-          fi
-
-          echo "chart_dir=$CHART_DIR"   >> "$GITHUB_OUTPUT"
-          echo "chart_name=$CHART_NAME" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION"       >> "$GITHUB_OUTPUT"
+        run: bash .github/scripts/charts.sh resolve-tag "$TAG" >> "$GITHUB_OUTPUT"
 
   # ── Lint, package, and push ─────────────────────────────────────────────────
   release:
     name: Release ${{ needs.setup.outputs.chart_name }} ${{ needs.setup.outputs.version }}
     runs-on: ubuntu-latest
     needs: setup
+    env:
+      CHART_DIR: ${{ needs.setup.outputs.chart_dir }}
+      CHART_NAME: ${{ needs.setup.outputs.chart_name }}
+      VERSION: ${{ needs.setup.outputs.version }}
+      REGISTRY: oci://ghcr.io/${{ github.repository_owner }}
 
     steps:
-      - name: Checkout
+      - name: Checkout tag
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
 
       - name: Set up Helm
         uses: azure/setup-helm@v5
@@ -74,14 +69,11 @@ jobs:
       # --dependency-update fetches them while packaging. No-op for charts
       # without dependencies.
       - name: Package chart
-        run: |
-          helm package "${{ needs.setup.outputs.chart_dir }}" \
-            --dependency-update \
-            --version "${{ needs.setup.outputs.version }}"
+        run: helm package "$CHART_DIR" --dependency-update
 
       # Lint the packaged chart, which already bundles its subcharts.
       - name: Lint chart
-        run: helm lint "${{ needs.setup.outputs.chart_name }}-${{ needs.setup.outputs.version }}.tgz"
+        run: helm lint "${CHART_NAME}-${VERSION}.tgz"
 
       - name: Log in to GHCR
         uses: docker/login-action@v4
@@ -90,15 +82,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # GHCR tags are mutable, so a re-run would silently replace a published chart.
+      - name: Refuse to overwrite a published version
+        if: ${{ !inputs.force }}
+        run: |
+          if helm show chart "${REGISTRY}/${CHART_NAME}" --version "$VERSION" >/dev/null 2>&1; then
+            echo "::error::${CHART_NAME} ${VERSION} is already on GHCR; dispatch with force to overwrite."
+            exit 1
+          fi
+
       # GHCR sometimes answers 404 for a manifest it has just accepted, when
       # Helm reads it back to tag it ('failed to perform "Tag" on destination').
       # A retry finds the blobs and manifest already there and only tags.
       - name: Push chart to GHCR
         run: |
           for attempt in 1 2 3; do
-            helm push \
-              "${{ needs.setup.outputs.chart_name }}-${{ needs.setup.outputs.version }}.tgz" \
-              "oci://ghcr.io/${{ github.repository_owner }}" && exit 0
+            helm push "${CHART_NAME}-${VERSION}.tgz" "$REGISTRY" && exit 0
             echo "Push attempt ${attempt} failed, retrying in $((attempt * 15))s" >&2
             sleep $((attempt * 15))
           done

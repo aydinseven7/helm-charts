@@ -55,27 +55,27 @@ LLM-powered OCR/tagging assistant for paperless-ngx.
 All charts are packaged and published to the GitHub Container Registry as OCI artifacts. No Helm repo add step is needed — install directly with `helm install`:
 
 ```bash
-helm install <release-name> oci://ghcr.io/aydinseven7/helm-charts/<chart-name> --namespace <namespace>
+helm install <release-name> oci://ghcr.io/aydinseven7/<chart-name> --namespace <namespace>
 ```
 
 ### Available packages
 
 | Chart | OCI reference |
 |-------|---------------|
-| `dawarich` | `oci://ghcr.io/aydinseven7/helm-charts/dawarich` |
-| `postgis` | `oci://ghcr.io/aydinseven7/helm-charts/postgis` |
-| `immich` | `oci://ghcr.io/aydinseven7/helm-charts/immich` |
-| `immich-database` | `oci://ghcr.io/aydinseven7/helm-charts/immich-database` |
-| `immich-ml-helper` | `oci://ghcr.io/aydinseven7/helm-charts/immich-ml-helper` |
-| `airtrail` | `oci://ghcr.io/aydinseven7/helm-charts/airtrail` |
-| `esphome` | `oci://ghcr.io/aydinseven7/helm-charts/esphome` |
-| `matterjs` | `oci://ghcr.io/aydinseven7/helm-charts/matterjs` |
-| `python-matter-server` | `oci://ghcr.io/aydinseven7/helm-charts/python-matter-server` |
+| `dawarich` | `oci://ghcr.io/aydinseven7/dawarich` |
+| `postgis` | `oci://ghcr.io/aydinseven7/postgis` |
+| `immich` | `oci://ghcr.io/aydinseven7/immich` |
+| `immich-database` | `oci://ghcr.io/aydinseven7/immich-database` |
+| `immich-ml-helper` | `oci://ghcr.io/aydinseven7/immich-ml-helper` |
+| `airtrail` | `oci://ghcr.io/aydinseven7/airtrail` |
+| `esphome` | `oci://ghcr.io/aydinseven7/esphome` |
+| `matterjs` | `oci://ghcr.io/aydinseven7/matterjs` |
+| `python-matter-server` | `oci://ghcr.io/aydinseven7/python-matter-server` |
 
 To pin a specific version, append `--version <chart-version>`:
 
 ```bash
-helm install dawarich oci://ghcr.io/aydinseven7/helm-charts/dawarich \
+helm install dawarich oci://ghcr.io/aydinseven7/dawarich \
   --version 0.1.0 \
   --namespace dawarich
 ```
@@ -83,8 +83,8 @@ helm install dawarich oci://ghcr.io/aydinseven7/helm-charts/dawarich \
 To inspect a chart before installing:
 
 ```bash
-helm show values oci://ghcr.io/aydinseven7/helm-charts/dawarich
-helm show readme  oci://ghcr.io/aydinseven7/helm-charts/dawarich
+helm show values oci://ghcr.io/aydinseven7/dawarich
+helm show readme  oci://ghcr.io/aydinseven7/dawarich
 ```
 
 ## AI Disclaimer
