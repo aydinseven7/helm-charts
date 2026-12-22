@@ -61,6 +61,13 @@
       "bumpVersion": "minor"
     },
     {
+      "description": "Automerge workflow actions (Renovate's own action included) once a release is 18h old and the PR checks pass; majors stay manual",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "18 hours",
+      "automerge": true
+    },
+    {
       "description": "Disable updates for non-semver image tags",
       "matchDepNames": ["ghcr.io/immich-app/postgres"],
       "enabled": false
