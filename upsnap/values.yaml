@@ -1,0 +1,195 @@
+## @section Image parameters
+##
+
+## ref: https://github.com/seriousm4x/UpSnap/releases
+## @param image.repository UpSnap image repository
+## @param image.tag UpSnap image tag ("" defaults to the chart's appVersion, see Chart.yaml)
+## @param image.digest Image digest ("" with an empty tag uses the chart's imageDigest annotation; "" with a tag pulls by tag only)
+##
+image:
+  repository: ghcr.io/seriousm4x/upsnap
+  tag: ""
+  digest: ""
+
+## @section UpSnap parameters
+##
+
+## @param port Port UpSnap listens on (sets UPSNAP_HTTP_LISTEN to 0.0.0.0:<port>)
+## With hostNetwork this port is taken on the node itself.
+##
+port: 8090
+
+## @param timezone Container timezone, used for cron schedules (TZ)
+##
+timezone: ""
+
+## @param logLevel Log verbosity (UPSNAP_LOG_LEVEL)
+## One of: DEBUG | INFO | WARN | ERROR | OFF
+##
+logLevel: "INFO"
+
+## @param interval Cron expression (with seconds) for how often devices are pinged (UPSNAP_INTERVAL)
+## e.g. "*/10 * * * * *"
+##
+interval: ""
+
+## @param scanRange Network range for device discovery with nmap (UPSNAP_SCAN_RANGE)
+## e.g. "192.168.1.0/24"
+##
+scanRange: ""
+
+## @param scanTimeout nmap --host-timeout for the network scan (UPSNAP_SCAN_TIMEOUT)
+## e.g. "500ms"
+##
+scanTimeout: ""
+
+## @param pingPrivileged Use raw ICMP sockets for ping (UPSNAP_PING_PRIVILEGED)
+## Needs the NET_RAW capability (see securityContext). With false, the node's
+## net.ipv4.ping_group_range must include the container's group.
+##
+pingPrivileged: true
+
+## @param websiteTitle Custom website title (UPSNAP_WEBSITE_TITLE)
+##
+websiteTitle: ""
+
+## @param extraEnv Extra environment variables for the UpSnap container
+## e.g.:
+##   extraEnv:
+##     - name: UPSNAP_SCAN_TIMEOUT
+##       value: "1s"
+##
+extraEnv: []
+
+## @param annotations Pod-level annotations
+##
+annotations: {}
+
+## @param replicaCount Number of replicas
+##
+replicaCount: 1
+
+## @param updateStrategy.type Deployment update strategy
+## Recreate, because the running pod holds the host port and the ReadWriteOnce
+## data volume, so a surge pod of a rolling update could never start.
+##
+updateStrategy:
+  type: Recreate
+
+## @section Security parameters
+##
+
+## @param securityContext Container securityContext
+## Matches upstream's compose file: NET_RAW is needed for privileged ping and the
+## nmap network scan. The image runs as root; the binary's file capability for
+## NET_RAW is not granted to a non-root user with allowPrivilegeEscalation: false.
+##
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+    add:
+      - NET_RAW
+
+## @section ServiceAccount parameters
+##
+
+## @param serviceAccount.create Create a ServiceAccount for UpSnap
+## @param serviceAccount.name ServiceAccount name (defaults to the release name; must already exist when create is false)
+## @param serviceAccount.annotations Annotations for the ServiceAccount
+##
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+## @section Network parameters
+##
+
+## @param hostNetwork Enable host networking
+## Required: Wake-on-LAN magic packets are layer-2 broadcasts, and the nmap scan
+## needs ARP on the LAN to find MAC addresses.
+##
+hostNetwork: true
+
+## @param dnsPolicy DNS policy to use when host networking is enabled
+##
+dnsPolicy: ClusterFirstWithHostNet
+
+## @section Persistence parameters
+##
+
+## @param persistence.enabled Enable a PersistentVolumeClaim for the PocketBase data directory (/app/pb_data)
+## @param persistence.existingClaim Use an existing PersistentVolumeClaim instead of creating one
+## When set, the other persistence.* fields (storageClass, accessMode, size) are ignored.
+## @param persistence.storageClass StorageClass for the data PVC ("" uses the cluster default)
+## @param persistence.accessMode PVC access mode
+## @param persistence.size Size of the data PVC
+##
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+
+## @section Service parameters
+##
+
+## @param service.type Kubernetes Service type
+## @param service.port Service port
+##
+service:
+  type: ClusterIP
+  port: 80
+
+## @section HTTPRoute parameters
+##
+
+## @param httpRoute.enabled Create a Gateway API HTTPRoute for the dashboard
+## @param httpRoute.parentRefs Gateway API parentRefs pointing at your Gateway
+## ref: https://gateway-api.sigs.k8s.io/api-types/httproute/
+## @param httpRoute.host Hostname to route to this service
+## @param httpRoute.path Path prefix to match
+## @param httpRoute.annotations Annotations for the HTTPRoute
+##
+httpRoute:
+  enabled: false
+  parentRefs: []
+  host: ""
+  path: /
+  annotations: {}
+
+## @section Scheduling parameters
+##
+
+## @param nodeSelector Node labels for pod assignment
+## UpSnap uses host networking, so pin it to a node on the LAN of the devices to wake.
+## e.g.:
+##   nodeSelector:
+##     kubernetes.io/hostname: mynode
+##
+nodeSelector: {}
+
+## @param tolerations Tolerations for pod assignment
+##
+tolerations: []
+
+## @param affinity Affinity rules for pod assignment
+##
+affinity: {}
+
+## @section Resource parameters
+##
+
+## @param resources Resource requests and limits for the UpSnap container
+## e.g.:
+##   resources:
+##     limits:
+##       memory: 128Mi
+##     requests:
+##       cpu: 10m
+##       memory: 32Mi
+##
+resources: {}

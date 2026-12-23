@@ -45,6 +45,14 @@
       "matchStrings": ["appVersion:\\s*\"(?<currentValue>[^\"]+)\"\\s+annotations:\\s+imageDigest:\\s*\"(?<currentDigest>sha256:[a-f0-9]+)\""],
       "datasourceTemplate": "docker",
       "depNameTemplate": "ghcr.io/matter-js/matterjs-server"
+    },
+    {
+      "customType": "regex",
+      "description": "UpSnap appVersion + imageDigest annotation — values.yaml tag is empty and defaults to Chart.appVersion, so track both together against the image",
+      "managerFilePatterns": ["/^upsnap/Chart\\.ya?ml$/"],
+      "matchStrings": ["appVersion:\\s*\"(?<currentValue>[^\"]+)\"\\s+annotations:\\s+imageDigest:\\s*\"(?<currentDigest>sha256:[a-f0-9]+)\""],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "ghcr.io/seriousm4x/upsnap"
     }
   ],
   "packageRules": [

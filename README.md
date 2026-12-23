@@ -50,6 +50,13 @@ LLM-powered OCR/tagging assistant for paperless-ngx.
 |-------|-------------|
 | [`paperless-gpt`](paperless-gpt/) | paperless-gpt server |
 
+### [UpSnap](upsnap/)
+Wake-on-LAN dashboard with device status, network scan and scheduled wake/shutdown.
+
+| Chart | Description |
+|-------|-------------|
+| [`upsnap`](upsnap/) | UpSnap server |
+
 ## Usage
 
 All charts are packaged and published to the GitHub Container Registry as OCI artifacts. No Helm repo add step is needed — install directly with `helm install`:
