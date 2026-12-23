@@ -2,6 +2,16 @@
 
 All notable changes to this chart are documented here.
 
+## [0.1.8] - 2026-12-23
+
+### Fixed
+
+- Refactor changelogs
+
+### Dependencies
+
+- Update ghcr.io/esphome/esphome docker tag to v2026.12.2
+
 ## [0.1.7] - 2026-12-21
 
 ### Fixed
