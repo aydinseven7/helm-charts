@@ -1,0 +1,9 @@
+# Changelog
+
+All notable changes to this chart are documented here.
+
+## [0.2.5] - 2026-12-23
+
+### Dependencies
+
+- Update freikin/dawarich docker tag to v1.26.1
