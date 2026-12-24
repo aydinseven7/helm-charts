@@ -69,11 +69,12 @@
       "bumpVersion": "minor"
     },
     {
-      "description": "Automerge workflow actions (Renovate's own action included) once a release is 18h old and the PR checks pass; majors stay manual",
+      "description": "Automerge workflow actions (Renovate's own action included) once a release is 18h old and the PR checks pass; majors stay manual. Only rebase on conflicts: master moves almost daily, and a rebase restarts the checks so the once-a-day run never sees them green",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch"],
       "minimumReleaseAge": "18 hours",
-      "automerge": true
+      "automerge": true,
+      "rebaseWhen": "conflicted"
     },
     {
       "description": "Disable updates for non-semver image tags",
