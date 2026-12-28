@@ -1,7 +1,7 @@
 apiVersion: v2
 name: dawarich
-version: 0.2.5
-appVersion: "1.26.1"
+version: 0.2.6
+appVersion: "1.26.5"
 description: A Helm chart for deploying the Dawarich server
 keywords:
   - dawarich
