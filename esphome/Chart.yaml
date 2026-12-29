@@ -1,6 +1,6 @@
 apiVersion: v2
 name: esphome
-version: 0.1.8
+version: 0.1.9
 appVersion: "2026.12.3"
 annotations:
   imageDigest: "sha256:ea612bdd139049795a2198cf11535867a393342de2e4c131d3d776be808cfa22"
